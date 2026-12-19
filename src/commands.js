@@ -7,23 +7,11 @@ export const VERSION = '1.0.0';
 const PREFIX = '!fc';
 
 const HELP = [
-  '**Fantasy Critic** - fantasy league for video games, linked to [fantasycritic.games](https://www.fantasycritic.games). Replies are silent.',
-  '`!fc setleague <league url or id>` - link this channel to a public league',
-  '`!fc removeleague` - unlink this channel',
-  '`!fc league [year]` - standings',
-  '`!fc options [year]` - league rules',
-  '`!fc link [year]` - link to the league page',
-  '`!fc pub <publisher or player name>` - a publisher\'s picks and score',
-  '`!fc game <name>` - look up a game (shows who picked it)',
-  '`!fc scores` - current standings and scores (same as `!fc league`)',
-  '`!fc upcoming [today|week|month|all]` - upcoming releases for picked games',
-  '`!fc top [count]` - top available games by projected points',
-  '`!fc news [upcoming|recent] [today|week|month|all]` - league releases',
-  '`!fc bids` / `!fc auctions` - public bids and special auctions',
-  '`!fc settings` - show this channel\'s setup',
-  '`!fc weekly on|off` - Monday releases summary',
-  '`!fc setadmin @role` / `!fc clearadmin` - restrict who can change the setup (default: anyone)',
-  'Live league updates (score changes, bid and drop results, new publishers, final standings) post here automatically once a league is linked.',
+  '**Fantasy Critic commands** (replies are silent)',
+  '**League:** `!fc scores` standings - `!fc pub <name>` a publisher - `!fc options` rules - `!fc link`',
+  '**Games:** `!fc top [count]` top available - `!fc upcoming [week|month]` releases - `!fc game <name>` lookup - `!fc bids` / `!fc auctions`',
+  '**Setup:** `!fc setleague <url>` - `!fc removeleague` - `!fc weekly on|off` - `!fc settings` - `!fc setadmin @role` / `!fc clearadmin`',
+  'League updates post here automatically. Add a year to some commands, like `!fc scores 2026`.',
 ].join('\n');
 
 const send = (message, text) => message.send(silentMessage(text));
