@@ -15,6 +15,9 @@ const HELP = [
   '`!fc link [year]` - link to the league page',
   '`!fc pub <publisher or player name>` - a publisher\'s picks and score',
   '`!fc game <name>` - look up a game (shows who picked it)',
+  '`!fc scores` - current standings and scores (same as `!fc league`)',
+  '`!fc upcoming [today|week|month|all]` - upcoming releases for picked games',
+  '`!fc top [count]` - top available games by projected points',
   '`!fc news [upcoming|recent] [today|week|month|all]` - league releases',
   '`!fc bids` / `!fc auctions` - public bids and special auctions',
   '`!fc settings` - show this channel\'s setup',
@@ -122,16 +125,16 @@ export async function handleFc(message, { now = () => new Date() } = {}) {
     }
 
     // Everything below needs a linked league.
-    const needsLeague = ['league', 'options', 'link', 'pub', 'publisher', 'game', 'news', 'bids', 'auctions'];
+    const needsLeague = ['scores', 'upcoming', 'top', 'available', 'league', 'options', 'link', 'pub', 'publisher', 'game', 'news', 'bids', 'auctions'];
     if (!needsLeague.includes(c)) return await send(message, 'Unknown command. Try `!fc help`.'), true;
     if (!chan?.leagueId) return await send(message, 'No league is linked here. Use `!fc setleague <league url or id>` first.'), true;
 
     const { text, year } = splitYear(rest);
-    const r = await resolveLeague(chan, ['league', 'options', 'link'].includes(c) ? (rest.match(/20\d\d/) ? Number(rest.match(/20\d\d/)[0]) : null) : year);
+    const r = await resolveLeague(chan, ['league', 'scores', 'options', 'link'].includes(c) ? (rest.match(/20\d\d/) ? Number(rest.match(/20\d\d/)[0]) : null) : year);
     if (!r.ly) return await send(message, `I couldn't load that league${r.year ? ` for ${r.year}` : ''} from Fantasy Critic. Try again in a bit.`), true;
     const { ly } = r;
 
-    if (c === 'league') await send(message, fmt.formatLeague(ly));
+    if (c === 'league' || c === 'scores') await send(message, fmt.formatLeague(ly));
     else if (c === 'options') await send(message, fmt.formatOptions(ly));
     else if (c === 'link') await send(message, fmt.leagueLink(chan.leagueId, r.year));
     else if (c === 'pub' || c === 'publisher') {
@@ -156,9 +159,13 @@ export async function handleFc(message, { now = () => new Date() } = {}) {
       if (!target) return await send(message, `I couldn't find a game matching "${text}".`), true;
       const extra = rows.length > 1 && target.rows.length ? '' : '';
       await send(message, fmt.formatGame(target.game, { rosterRows: target.rows, league: true }) + extra);
-    } else if (c === 'news') {
+    } else if (c === 'top' || c === 'available') {
+      const n = Math.min(Math.max(parseInt((rest.match(/\d+/) || [10])[0], 10) || 10, 1), 25);
+      const all = (await api.getMasterGameYear(r.year)) || [];
+      await send(message, fmt.formatTopAvailable(ly, all, { limit: n, now: now() }));
+    } else if (c === 'news' || c === 'upcoming') {
       const words = rest.toLowerCase().split(/\s+/);
-      const kind = words.includes('recent') ? 'recent' : 'upcoming';
+      const kind = c === 'upcoming' || !words.includes('recent') ? 'upcoming' : 'recent';
       const range = ['today', 'week', 'month', 'all'].find((w) => words.includes(w)) || 'all';
       const items = kind === 'recent' ? ly.gameNews?.recentGames : ly.gameNews?.upcomingGames;
       await send(message, fmt.formatReleases(items || [], { kind, range, now: now() }));

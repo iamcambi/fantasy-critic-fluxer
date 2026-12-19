@@ -175,3 +175,35 @@ export function formatAction(a) {
   const when = String(a.timestamp || '').slice(0, 10);
   return `${a.managerAction ? '[Manager] ' : ''}**${a.publisherName}** - ${a.actionType}: ${a.description} (${when})`;
 }
+
+/** Top available games: not released, not already a standard pick in the league, no banned tags, ranked by projected points. */
+export function topAvailable(ly, masterGames, { limit = 10, now = new Date() } = {}) {
+  const s = ly.settings || {};
+  const banned = new Set(s.tags?.banned || []);
+  const required = s.tags?.required || [];
+  const taken = new Set();
+  for (const r of leagueGameRows(ly)) {
+    if (!r.counterPick && !r.removedTimestamp && r.masterGame?.masterGameID) taken.add(r.masterGame.masterGameID);
+  }
+  const today = now.toISOString().slice(0, 10);
+  return (masterGames || [])
+    .filter((g) => !g.isReleased && g.willRelease !== false && g.criticScore == null)
+    .filter((g) => !(g.releaseDate && String(g.releaseDate).slice(0, 10) <= today))
+    .filter((g) => !taken.has(g.masterGameID))
+    .filter((g) => !(g.tags || []).some((t) => banned.has(t)))
+    .filter((g) => required.every((t) => (g.tags || []).includes(t)))
+    .sort((a, b) => (b.projectedFantasyPoints ?? -Infinity) - (a.projectedFantasyPoints ?? -Infinity))
+    .slice(0, limit);
+}
+
+export function formatTopAvailable(ly, masterGames, opts = {}) {
+  const limit = opts.limit || 10;
+  const list = topAvailable(ly, masterGames, opts);
+  if (!list.length) return 'No available games found.';
+  const lines = [`**Top available games - ${ly.league?.leagueName || 'League'} ${ly.year}** (by projected points; checks tags and picks, not every custom rule)`];
+  list.forEach((g, i) => {
+    const proj = g.projectedFantasyPoints == null ? '-' : fmtPts(g.projectedFantasyPoints);
+    lines.push(`${i + 1}. **${g.gameName}** - proj ${proj} pts - ${fmtDate(g)}${g.openCriticSlug ? '' : ''}`);
+  });
+  return fit(lines);
+}
