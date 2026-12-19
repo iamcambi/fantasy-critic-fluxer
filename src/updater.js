@@ -17,7 +17,7 @@ export function snapshotOf(ly, actions) {
 }
 
 /** Compare a previous snapshot to current data; returns message strings (no I/O). */
-export function diffUpdates(prev, ly, actions) {
+export function diffUpdates(prev, ly, actions, now = new Date()) {
   const out = [];
   const byGame = new Map();
   for (const p of ly.publishers || []) for (const g of p.games || []) byGame.set(g.publisherGameID, { g, p });
@@ -37,7 +37,7 @@ export function diffUpdates(prev, ly, actions) {
     const key = m.messageID || m.timestamp || JSON.stringify(m);
     if (!prev.messages.includes(key)) out.push(`League manager message: ${m.messageContent || m.message || ''}`.trim());
   }
-  if (ly.winningPublisherID && ly.winningPublisherID !== prev.winner) out.push(`Final standings are in.\n${fmt.formatLeague(ly)}`);
+  if (ly.winningPublisherID && fmt.yearFinished(ly, now) && ly.winningPublisherID !== prev.winner) out.push(`Final standings are in.\n${fmt.formatLeague(ly, now)}`);
   return out;
 }
 

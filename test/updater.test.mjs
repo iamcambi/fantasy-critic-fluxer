@@ -15,7 +15,8 @@ d = diffUpdates(snap, ly, acts2); assert.equal(d.length, 1); assert.match(d[0], 
 const ly3 = structuredClone(ly); ly3.publishers.push({ ...ly.publishers[0], publisherID: 'new', publisherName: 'Newbie', playerName: 'N', games: [] });
 d = diffUpdates(snap, ly3, actions); assert.match(d[0], /New publisher: \*\*Newbie/);
 const ly4 = structuredClone(ly); ly4.winningPublisherID = null; const s4 = snapshotOf(ly4, actions);
-d = diffUpdates(s4, ly, actions); assert.match(d[0], /Final standings/);
+d = diffUpdates(s4, ly, actions, new Date('2027-01-02T12:00:00Z')); assert.match(d[0], /Final standings/);
+assert.equal(diffUpdates(s4, ly, actions, new Date('2026-12-19T12:00:00Z')).length, 0, 'no final standings before the year ends');
 assert.ok(batch(Array(200).fill('x'.repeat(100))).length <= 3, 'bursts are capped');
 // runUpdates: baseline first, then only changes
 updateChannel('c1', { leagueId: ID, guildId: 'g' });

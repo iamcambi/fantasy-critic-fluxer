@@ -31,7 +31,9 @@ export const conferenceLink = (id, year) => `${SITE}/conference/${id}/${year}`;
 export const rankedPublishers = (ly) =>
   [...(ly.publishers || [])].sort((a, b) => (b.totalFantasyPoints ?? 0) - (a.totalFantasyPoints ?? 0));
 
-export function formatLeague(ly) {
+export const yearFinished = (ly, now = new Date()) => Number(ly.year) < now.getUTCFullYear();
+
+export function formatLeague(ly, now = new Date()) {
   const name = ly.league?.leagueName || 'League';
   const pubs = rankedPublishers(ly);
   const medal = ['1.', '2.', '3.'];
@@ -41,7 +43,7 @@ export function formatLeague(ly) {
     lines.push(`${medal[i] || `${i + 1}.`} **${p.publisherName}** (${p.playerName}) - ${fmtPts(p.totalFantasyPoints)} pts, projected ${fmtPts(p.totalProjectedPoints)}, ${games} game${games === 1 ? '' : 's'}`);
   });
   if (!pubs.length) lines.push('No publishers have joined this league year yet.');
-  if (ly.winningPublisherID) {
+  if (ly.winningPublisherID && yearFinished(ly, now)) {
     const w = pubs.find((p) => p.publisherID === ly.winningPublisherID);
     if (w) lines.push(`Winner: **${w.publisherName}**`);
   }
