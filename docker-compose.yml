@@ -1,0 +1,9 @@
+services:
+  fantasy-critic:
+    build: .
+    container_name: fantasy-critic-bot
+    restart: unless-stopped
+    env_file: [.env]
+    volumes: ["./data:/app/data"]
+    ports: ["127.0.0.1:8092:8092"]
+    logging: { driver: json-file, options: { max-size: "10m", max-file: "3" } }

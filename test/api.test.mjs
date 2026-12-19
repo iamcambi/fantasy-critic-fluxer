@@ -1,0 +1,11 @@
+import assert from 'node:assert/strict';
+import './helpers.mjs';
+import { parseLeagueRef, defaultYear } from '../src/fcapi.js';
+const id = '65e31f6e-6b50-4902-9ace-16979508ecb2';
+assert.deepEqual(parseLeagueRef(`https://www.fantasycritic.games/league/${id}/2026`), { id, year: 2026 });
+assert.deepEqual(parseLeagueRef(id.toUpperCase()), { id, year: null });
+assert.equal(parseLeagueRef('nonsense'), null);
+assert.equal(parseLeagueRef(''), null);
+assert.equal(defaultYear({ years: [2024, 2025, 2026] }, new Date('2026-12-01')), 2026);
+assert.equal(defaultYear({ years: [2024, 2025] }, new Date('2026-12-01')), 2025);
+console.log('api ok');

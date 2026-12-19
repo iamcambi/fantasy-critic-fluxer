@@ -1,0 +1,17 @@
+{
+  "name": "fantasy-critic-fluxer",
+  "version": "1.0.0",
+  "description": "Fantasy Critic companion bot for Fluxer (port of the official Discord bot for fantasycritic.games).",
+  "type": "module",
+  "main": "src/index.js",
+  "scripts": {
+    "start": "node src/index.js",
+    "test": "node test/api.test.mjs && node test/format.test.mjs && node test/commands.test.mjs && node test/updater.test.mjs"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "@fluxerjs/core": "^2.2.0",
+    "dotenv": "^16.4.5"
+  },
+  "engines": { "node": ">=22.13.0" }
+}
